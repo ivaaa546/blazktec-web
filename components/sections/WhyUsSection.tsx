@@ -1,44 +1,56 @@
-import { GraduationCap, Headphones, Puzzle, Search } from 'lucide-react';
-import SectionHeader from './SectionHeader';
+import { Check, Cog, TrendingUp, Target, Headphones } from 'lucide-react';
 
 const benefits = [
   {
-    icon: Search,
-    title: 'Primero tu problema',
-    description: 'Entendemos cómo trabajas antes de proponer tecnología.',
+    icon: Check,
+    title: 'Soluciones a medida, no genéricas',
   },
   {
-    icon: Puzzle,
-    title: 'A tu medida',
-    description: 'La solución se adapta a tu proceso, no al revés.',
+    icon: Cog,
+    title: 'Tecnología moderna y escalable',
   },
   {
-    icon: GraduationCap,
-    title: 'Tu equipo aprende a usarlo',
-    description: 'La entrega incluye pruebas y capacitación.',
+    icon: Target,
+    title: 'Automatización real de procesos',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Enfoque en eficiencia y resultados',
   },
   {
     icon: Headphones,
-    title: 'No te dejamos solo',
-    description: 'Damos soporte y mejoramos la solución contigo.',
+    title: 'Soporte y acompañamiento continuo',
   },
 ];
 
 export default function WhyUsSection() {
   return (
-    <section className="px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeader title="Por qué Solutecgy" />
+    <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center mb-16">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
+            Por Qué Solutecgy
+          </h2>
+          <p className="text-muted text-lg sm:text-xl max-w-2xl mx-auto">
+            Nos diferenciamos por nuestro compromiso con la excelencia
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {benefits.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="flex items-start gap-5 rounded-2xl border border-white/5 bg-surface/30 p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <Icon className="h-6 w-6" />
+        {/* Benefits Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {benefits.map((benefit, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-5 p-6 rounded-2xl bg-surface/30 border border-white/5 hover:border-accent/30 hover:bg-accent/[0.02] transition-all duration-500 group"
+            >
+              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:bg-accent transition-all duration-500 shadow-md">
+                <benefit.icon className="w-6 h-6 text-accent group-hover:text-white transition-colors duration-500" />
               </div>
-              <div>
-                <h3 className="mb-1 text-lg font-bold tracking-tight">{title}</h3>
-                <p className="text-muted">{description}</p>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold tracking-tight group-hover:text-foreground transition-colors duration-500">
+                  {benefit.title}
+                </h3>
               </div>
             </div>
           ))}

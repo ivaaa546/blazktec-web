@@ -41,11 +41,17 @@ cp .env.local.example .env.local
 
 1. Crear cuenta en [EmailJS](https://www.emailjs.com/)
 2. Crear un nuevo servicio (ej: Gmail, Outlook, etc.)
-3. Crear un template con estos campos (`message` ya incluye todos los datos):
+3. Crear un template con estos campos:
    ```
-   name: {{name}}
-   time: {{time}}
-   message: {{message}}
+   from_name: {{from_name}}
+   from_email: {{from_email}}
+   company: {{company}}
+   phone: {{phone}}
+   business_type: {{business_type}}
+   service_needed: {{service_needed}}
+   project_description: {{project_description}}
+   main_objective: {{main_objective}}
+   estimated_budget: {{estimated_budget}}
    ```
 4. Copiar las credenciales a `.env.local`:
    ```
@@ -56,13 +62,30 @@ cp .env.local.example .env.local
 
 ### Ejemplo de Template EmailJS
 
-**Subject:** Nueva Solicitud de Cotización - {{name}}
+**Subject:** Nueva Solicitud de Cotización - {{from_name}}
 
 **Body (HTML):**
 ```html
 <h2>Nueva Solicitud de Cotización</h2>
-<p>Recibida: {{time}}</p>
-<p style="white-space: pre-wrap;">{{message}}</p>
+
+<h3>Datos del Cliente</h3>
+<ul>
+  <li><strong>Nombre:</strong> {{from_name}}</li>
+  <li><strong>Email:</strong> {{from_email}}</li>
+  <li><strong>Empresa:</strong> {{company}}</li>
+  <li><strong>Teléfono/WhatsApp:</strong> {{phone}}</li>
+</ul>
+
+<h3>Información del Proyecto</h3>
+<ul>
+  <li><strong>Tipo de empresa:</strong> {{business_type}}</li>
+  <li><strong>Servicio necesario:</strong> {{service_needed}}</li>
+  <li><strong>Objetivo principal:</strong> {{main_objective}}</li>
+  <li><strong>Presupuesto estimado:</strong> {{estimated_budget}}</li>
+</ul>
+
+<h3>Descripción del Proyecto</h3>
+<p>{{project_description}}</p>
 ```
 
 ## 🛠️ Desarrollo
