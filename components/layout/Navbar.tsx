@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ctaPrimary } from '@/lib/contact';
 
 const navLinks = [
+  { href: '#soluciones', label: 'Soluciones' },
   { href: '#servicios', label: 'Servicios' },
   { href: '#proceso', label: 'Proceso' },
-  { href: '#proyectos', label: 'Proyectos' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '#preguntas', label: 'Preguntas' },
 ];
 
 export default function Navbar() {
@@ -21,66 +21,57 @@ export default function Navbar() {
       setIsScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMobileMenuOpen(false);
-    }
-  };
+  const closeMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5 py-2' : 'bg-transparent py-4'
+      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
+        isScrolled || isMobileMenuOpen
+          ? 'border-b border-white/5 bg-background/90 py-0 backdrop-blur-xl'
+          : 'bg-transparent py-2'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between md:h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center group">
-            <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center mr-3 group-hover:rotate-12 transition-transform duration-300 shadow-[0_0_15px_rgba(255,107,0,0.4)]">
-              <span className="text-white font-black text-xl">S</span>
+          <Link href="/" className="group flex items-center">
+            <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-lg bg-accent shadow-[0_0_15px_rgba(255,107,0,0.4)] transition-transform duration-300 group-hover:rotate-12">
+              <span className="text-xl font-black text-background">S</span>
             </div>
-            <span className="text-2xl font-black tracking-tighter text-foreground group-hover:text-accent transition-colors duration-300">
-              SOLUTEC<span className="text-accent group-hover:text-foreground">GY</span>
+            <span className="text-2xl font-black tracking-tighter text-foreground">
+              SOLUTEC<span className="text-accent">GY</span>
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-10">
+          <div className="hidden items-center space-x-8 md:flex">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => scrollToSection(e, link.href)}
-                className="text-muted hover:text-accent font-medium transition-all duration-300 relative group py-2 text-sm uppercase tracking-widest"
+                className="group relative py-2 text-sm font-medium uppercase tracking-widest text-muted transition-all duration-300 hover:text-accent"
               >
                 {link.label}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full" />
+                <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-accent transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
-            <Button
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.querySelector('#cotizacion');
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="bg-accent hover:bg-accent/90 text-white font-bold px-6 rounded-full shadow-[0_0_20px_rgba(255,107,0,0.3)] hover:shadow-[0_0_30px_rgba(255,107,0,0.5)] transition-all duration-300 border-0"
-            >
-              Cotizar ahora
-            </Button>
+            <a href="#cotizacion" className={`${ctaPrimary} px-5 py-2.5 text-sm`}>
+              Cotizar gratis
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden text-foreground hover:text-accent transition-colors"
+            aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={isMobileMenuOpen}
+            className="p-2 text-foreground transition-colors hover:text-accent md:hidden"
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -89,29 +80,21 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-surface border-t border-border">
-          <div className="px-4 py-4 space-y-4">
+        <div className="border-t border-border bg-surface md:hidden">
+          <div className="space-y-4 px-4 py-4">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => scrollToSection(e, link.href)}
-                className="block text-muted hover:text-foreground transition-colors py-2"
+                onClick={closeMenu}
+                className="block py-2 text-muted transition-colors hover:text-foreground"
               >
                 {link.label}
               </a>
             ))}
-            <Button
-              onClick={(e) => {
-                e.preventDefault();
-                const element = document.querySelector('#cotizacion');
-                if (element) element.scrollIntoView({ behavior: 'smooth' });
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full bg-accent hover:bg-accent/90 text-background font-semibold"
-            >
-              Solicitar Cotización
-            </Button>
+            <a href="#cotizacion" onClick={closeMenu} className={`${ctaPrimary} w-full py-3`}>
+              Cotizar gratis
+            </a>
           </div>
         </div>
       )}

@@ -1,85 +1,78 @@
-import { Card } from '@/components/ui/card';
-import { Monitor, Workflow, Globe } from 'lucide-react';
+import { ArrowRight, Check, Globe, Monitor, Workflow } from 'lucide-react';
+import SectionHeader from './SectionHeader';
+import { whatsappUrl } from '@/lib/contact';
 
 const services = [
   {
-    icon: Monitor,
-    title: 'Sistemas Web a Medida',
+    icon: Globe,
+    title: 'Sitios web que generan contactos',
+    description: 'Para que te encuentren, entiendan lo que ofreces y te escriban.',
     features: [
-      'Sistemas internos personalizados',
-      'Paneles administrativos',
-      'Gestión de procesos internos',
-      'Control y organización de la información',
+      'Landing pages y sitios corporativos',
+      'Botones de WhatsApp y formularios',
+      'Diseño rápido y adaptado a celulares',
+    ],
+  },
+  {
+    icon: Monitor,
+    title: 'Sistemas web a medida',
+    description: 'Para controlar tu operación sin depender de hojas sueltas.',
+    features: [
+      'Ventas, inventario y clientes',
+      'Paneles administrativos y reportes',
+      'Usuarios para tu equipo',
     ],
   },
   {
     icon: Workflow,
-    title: 'Automatizaciones',
+    title: 'Automatizaciones e IA',
+    description: 'Para que tu equipo deje de repetir el mismo trabajo.',
     features: [
-      'Automatización de procesos internos',
-      'Integraciones entre sistemas',
-      'Formularios y flujos automáticos',
-      'Reducción de tareas manuales',
-    ],
-  },
-  {
-    icon: Globe,
-    title: 'Sitios Web Profesionales',
-    features: [
-      'Landing pages',
-      'Sitios corporativos',
-      'Portales informativos',
-      'Diseño moderno, rápido y responsivo',
+      'Respuestas automáticas en WhatsApp',
+      'Conexión entre las herramientas que ya usas',
+      'Formularios y flujos sin captura manual',
     ],
   },
 ];
 
 export default function ServicesSection() {
   return (
-    <section id="servicios" className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Nuestros Servicios
-          </h2>
-          <p className="text-muted text-lg sm:text-xl max-w-2xl mx-auto">
-            Soluciones tecnológicas diseñadas para impulsar tu negocio
-          </p>
-        </div>
+    <section id="servicios" className="px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader
+          title="Qué hacemos"
+          subtitle="Empieza por lo que más te urge. Puedes crecer después."
+        />
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service, index) => (
-            <Card
-              key={index}
-              className="bg-surface border-border hover:border-accent/50 transition-all duration-500 p-8 group hover:shadow-[0_0_40px_rgba(255,107,0,0.15)] relative overflow-hidden"
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {services.map(({ icon: Icon, title, description, features }) => (
+            <article
+              key={title}
+              className="flex flex-col rounded-2xl border border-border bg-surface p-8 transition-all duration-300 hover:border-accent/50 hover:shadow-[0_0_40px_rgba(255,107,0,0.12)]"
             >
-              {/* Card Glow Effect */}
-              <div className="absolute -top-10 -right-10 w-32 h-32 bg-accent/5 rounded-full blur-3xl group-hover:bg-accent/10 transition-colors duration-500" />
-              
-              <div className="relative space-y-6">
-                {/* Icon */}
-                <div className="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-500 shadow-lg">
-                  <service.icon className="w-7 h-7 text-accent group-hover:text-white transition-colors duration-500" />
-                </div>
-
-                {/* Title */}
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight">
-                  {service.title}
-                </h3>
-
-                {/* Features List */}
-                <ul className="space-y-4">
-                  {service.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start text-muted group-hover:text-foreground/90 transition-colors duration-300">
-                      <span className="mr-3 text-accent mt-1.5 w-1.5 h-1.5 rounded-full bg-accent inline-block shrink-0" />
-                      <span className="text-sm sm:text-base leading-snug">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                <Icon className="h-7 w-7" />
               </div>
-            </Card>
+              <h3 className="mb-3 text-2xl font-bold tracking-tight">{title}</h3>
+              <p className="mb-6 text-muted">{description}</p>
+              <ul className="mb-8 flex-1 space-y-3">
+                {features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-3">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-accent" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={whatsappUrl(`Hola Solutecgy, quiero cotizar: ${title}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-semibold text-accent transition-colors hover:text-foreground"
+              >
+                Cotizar este servicio
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </article>
           ))}
         </div>
       </div>

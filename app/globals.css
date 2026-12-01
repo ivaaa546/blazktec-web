@@ -26,6 +26,23 @@
     scroll-behavior: smooth;
   }
 
+  /* Evita que el menú fijo tape el inicio de cada sección */
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    section[id] {
+      scroll-margin-top: 5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     background: var(--color-background);
     color: var(--color-foreground);
