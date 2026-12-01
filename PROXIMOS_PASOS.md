@@ -5,7 +5,7 @@
 El sitio web de Solutecgy ha sido implementado exitosamente con las siguientes características:
 
 ### Completado
-- ✅ Setup de Next.js 14 con TypeScript y TailwindCSS
+- ✅ Setup de Next.js 16 con TypeScript y TailwindCSS
 - ✅ Diseño minimalista oscuro (inspirado en SpaceX/X)
 - ✅ Navbar sticky con navegación smooth scroll
 - ✅ Hero Section con CTA principal
@@ -34,7 +34,7 @@ El sitio web de Solutecgy ha sido implementado exitosamente con las siguientes c
 2. Agregar un servicio de email (Gmail recomendado):
    - Email Services → Add New Service
    - Seleccionar Gmail
-   - Conectar tu cuenta: ivanii5862@gmail.com
+   - Conectar tu cuenta: info@solutecgy.site
    - Guardar Service ID
 
 3. Crear template de email:
@@ -91,7 +91,7 @@ npm run dev
 
 - Ir a http://localhost:3000
 - Llenar el formulario de cotización
-- Verificar que llegue el email a ivanii5862@gmail.com
+- Verificar que llegue el email a info@solutecgy.site
 - Probar el botón de WhatsApp
 - Verificar navegación smooth scroll
 
@@ -170,9 +170,9 @@ Si ya tienes un dominio (ej: solutecgy.com):
 Una vez deployado, verificar:
 
 - [ ] La web carga correctamente en la URL de Vercel
-- [ ] El diseño se ve bien (oscuro, cyan, tipografía Inter)
+- [ ] El diseño se ve bien (oscuro, naranja, tipografía Inter)
 - [ ] La navegación smooth scroll funciona
-- [ ] El formulario envía emails a ivanii5862@gmail.com
+- [ ] El formulario envía emails a info@solutecgy.site
 - [ ] El botón de WhatsApp abre chat con +502 5564 1352
 - [ ] Responsive funciona en mobile (probar desde celular)
 - [ ] No hay errores en la consola del navegador
@@ -263,7 +263,7 @@ Una vez en producción, monitorea:
    - Límite mensual (200 gratis)
 
 3. **Leads**:
-   - Cotizaciones recibidas en ivanii5862@gmail.com
+   - Cotizaciones recibidas en info@solutecgy.site
    - Mensajes de WhatsApp
 
 ---
@@ -276,7 +276,7 @@ Una vez en producción, monitorea:
 - `.env.local.example` - Ejemplo de variables de entorno
 
 ### Contactos del proyecto:
-- Email destino de cotizaciones: **ivanii5862@gmail.com**
+- Email destino de cotizaciones: **info@solutecgy.site**
 - WhatsApp: **+502 5564 1352**
 
 ---

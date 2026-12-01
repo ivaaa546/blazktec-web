@@ -1,58 +1,45 @@
-import { Check, Cog, TrendingUp, Target, Headphones } from 'lucide-react';
+import { Cog, Headphones, Target, TrendingUp } from 'lucide-react';
+import SectionHeader from './SectionHeader';
 
 const benefits = [
   {
-    icon: Check,
-    title: 'Soluciones a medida, no genéricas',
-  },
-  {
-    icon: Cog,
-    title: 'Tecnología moderna y escalable',
-  },
-  {
     icon: Target,
-    title: 'Automatización real de procesos',
+    title: 'A tu medida',
+    description: 'La solución se adapta a tu forma de trabajar, no al revés.',
   },
   {
     icon: TrendingUp,
-    title: 'Enfoque en eficiencia y resultados',
+    title: 'Enfocada en resultados',
+    description: 'Definimos contigo qué debe mejorar antes de escribir la primera línea de código.',
+  },
+  {
+    icon: Cog,
+    title: 'Preparada para crecer',
+    description: 'Usamos tecnología moderna que permite sumar funciones cuando las necesites.',
   },
   {
     icon: Headphones,
-    title: 'Soporte y acompañamiento continuo',
+    title: 'Con acompañamiento',
+    description: 'Capacitamos a tu equipo y seguimos contigo después de la entrega.',
   },
 ];
 
 export default function WhyUsSection() {
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Por Qué Solutecgy
-          </h2>
-          <p className="text-muted text-lg sm:text-xl max-w-2xl mx-auto">
-            Nos diferenciamos por nuestro compromiso con la excelencia
-          </p>
-        </div>
-
-        {/* Benefits Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {benefits.map((benefit, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-5 p-6 rounded-2xl bg-surface/30 border border-white/5 hover:border-accent/30 hover:bg-accent/[0.02] transition-all duration-500 group"
-            >
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:bg-accent transition-all duration-500 shadow-md">
-                <benefit.icon className="w-6 h-6 text-accent group-hover:text-white transition-colors duration-500" />
+    <section id="nosotros" className="px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
+        <SectionHeader eyebrow="Por qué Solutecgy" title="Tecnología que responde a tu negocio" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          {benefits.map((benefit) => (
+            <article key={benefit.title} className="flex gap-5 rounded-2xl border border-border bg-surface/70 p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10">
+                <benefit.icon className="h-6 w-6 text-accent" aria-hidden />
               </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold tracking-tight group-hover:text-foreground transition-colors duration-500">
-                  {benefit.title}
-                </h3>
+              <div>
+                <h3 className="mb-1 text-lg font-bold">{benefit.title}</h3>
+                <p className="leading-relaxed text-muted">{benefit.description}</p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

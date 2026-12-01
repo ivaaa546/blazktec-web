@@ -1,289 +1,202 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Button } from '@/components/ui/button';
+import emailjs from '@emailjs/browser';
+import { CheckCircle2, Loader2, MessageCircle, Send } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Loader2, CheckCircle2 } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import { ctaPrimary, ctaSecondary } from '@/components/ui/cta';
+import { whatsappUrl } from '@/lib/contact';
+import { SERVICE_OPTIONS } from '@/lib/services';
+
+const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+// Sin credenciales de EmailJS el formulario envía solo por WhatsApp.
+const emailEnabled = Boolean(serviceId && templateId && publicKey);
 
 const formSchema = z.object({
-  fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  company: z.string().optional(),
-  email: z.string().email('Email inválido'),
-  phone: z.string().min(8, 'El teléfono debe tener al menos 8 dígitos'),
-  businessType: z.string().min(1, 'Selecciona un tipo de empresa'),
-  serviceNeeded: z.string().min(1, 'Selecciona un servicio'),
-  projectDescription: z.string().min(20, 'La descripción debe tener al menos 20 caracteres'),
-  mainObjective: z.string().min(1, 'Selecciona un objetivo'),
-  estimatedBudget: z.string().optional(),
+  fullName: z.string().trim().min(2, 'Escribe tu nombre'),
+  company: z.string().trim().optional(),
+  phone: z.string().trim().regex(/^\+?[\d\s()-]{8,}$/, 'Escribe un teléfono de al menos 8 dígitos'),
+  email: z.union([z.literal(''), z.email('Revisa el correo')]),
+  serviceNeeded: z.string().min(1, 'Selecciona una opción'),
+  projectDescription: z.string().trim().min(10, 'Cuéntanos un poco más (mínimo 10 caracteres)'),
+  website: z.string().optional(), // trampa para bots
 });
 
 type FormData = z.infer<typeof formSchema>;
 
-export default function QuoteForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState('');
+const fieldClass = 'h-12 rounded-xl border-field bg-background text-base aria-[invalid=true]:border-red-400';
 
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium">{label}</label>
+      {children}
+      {error && <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-red-400">{error}</p>}
+    </div>
+  );
+}
+
+function buildMessage(data: FormData) {
+  const service = SERVICE_OPTIONS.find((option) => option.value === data.serviceNeeded)?.label;
+  return [
+    `Empresa: ${data.company || 'N/A'}`,
+    `Teléfono: ${data.phone}`,
+    `Correo: ${data.email || 'N/A'}`,
+    `Necesito: ${service}`,
+    '',
+    data.projectDescription,
+  ].join('\n');
+}
+
+export default function QuoteForm() {
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const {
     register,
     handleSubmit,
-    formState: { errors },
     setValue,
     reset,
+    formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
+    defaultValues: { fullName: '', company: '', phone: '', email: '', serviceNeeded: '', projectDescription: '', website: '' },
   });
 
-  const onSubmit = async (data: FormData) => {
-    setIsSubmitting(true);
-    setError('');
+  // Los botones de cada servicio preseleccionan la opción correspondiente.
+  useEffect(() => {
+    const preselect = (event: MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLElement>('[data-service]');
+      if (!link?.dataset.service) return;
+      setStatus('idle');
+      setValue('serviceNeeded', link.dataset.service);
+    };
+    document.addEventListener('click', preselect);
+    return () => document.removeEventListener('click', preselect);
+  }, [setValue]);
 
+  const sendByWhatsApp = (data: FormData) => {
+    const url = whatsappUrl(`Hola Solutecgy, soy ${data.fullName}.\n\n${buildMessage(data)}`);
+    const tab = window.open(url, '_blank');
+    if (tab) tab.opener = null;
+    else window.location.assign(url);
+  };
+
+  const sendByEmail = async (data: FormData) => {
+    if (data.website) return;
+    setStatus('idle');
     try {
-      // EmailJS configuration
-      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!;
-      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!;
-      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!;
-
-      // Formatear el mensaje para que quepa en {{message}}
-      const formattedMessage = `
-Empresa: ${data.company || 'N/A'}
-Teléfono: ${data.phone}
-Tipo Empresa: ${data.businessType}
-Servicio: ${data.serviceNeeded}
-Objetivo: ${data.mainObjective}
-Presupuesto: ${data.estimatedBudget || 'N/A'}
-
-Descripción del Proyecto:
-${data.projectDescription}
-      `.trim();
-
       await emailjs.send(
-        serviceId,
-        templateId,
+        serviceId!,
+        templateId!,
         {
           name: data.fullName,
           time: new Date().toLocaleString('es-GT'),
-          message: formattedMessage,
-          // Mantener los campos originales por si el usuario decide actualizar el template
+          message: buildMessage(data),
           from_name: data.fullName,
           from_email: data.email,
           project_description: data.projectDescription,
         },
-        publicKey
+        publicKey!
       );
-
-      setIsSuccess(true);
       reset();
-
-      // Reset success message after 5 seconds
-      setTimeout(() => setIsSuccess(false), 5000);
+      setStatus('success');
     } catch (err) {
       console.error('Error sending email:', err);
-      setError('Hubo un error al enviar el formulario. Por favor intenta nuevamente.');
-    } finally {
-      setIsSubmitting(false);
+      setStatus('error');
     }
   };
 
-  if (isSuccess) {
+  if (status === 'success') {
     return (
-      <div className="text-center py-12 px-6 bg-surface rounded-2xl border border-accent/30 animate-in fade-in zoom-in duration-500">
-        <div className="w-20 h-20 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-10 h-10 text-accent" />
-        </div>
-        <h3 className="text-3xl font-bold mb-3 tracking-tight">¡Solicitud enviada!</h3>
-        <p className="text-muted text-lg">
-          Gracias por tu interés. Analizaremos tu caso y te responderemos pronto.
-        </p>
+      <div role="status" className="self-start rounded-3xl border border-accent/30 bg-background px-6 py-12 text-center">
+        <CheckCircle2 className="mx-auto mb-6 h-14 w-14 text-accent" aria-hidden />
+        <h3 className="mb-3 text-2xl font-bold">¡Solicitud enviada!</h3>
+        <p className="mb-8 text-muted">Gracias por escribirnos. Revisaremos tu caso y te contactaremos.</p>
+        <button type="button" onClick={() => setStatus('idle')} className={`${ctaSecondary} px-6 py-3`}>
+          Enviar otra solicitud
+        </button>
       </div>
     );
   }
 
+  const describe = (id: string, error?: { message?: string }) => ({
+    id,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': error ? `${id}-error` : undefined,
+  });
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 bg-surface/50 p-6 sm:p-8 rounded-3xl border border-white/5 backdrop-blur-sm">
-      {/* Datos Básicos */}
-      <div className="space-y-5">
-        <h3 className="text-xl font-bold flex items-center">
-          <span className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center mr-3 text-sm">01</span>
-          Datos Básicos
-        </h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="space-y-1">
-            <Input
-              placeholder="Nombre completo *"
-              {...register('fullName')}
-              className="bg-background/50 border-border focus:border-accent h-12 rounded-xl"
-            />
-            {errors.fullName && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.fullName.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <Input
-              placeholder="Empresa (opcional)"
-              {...register('company')}
-              className="bg-background/50 border-border focus:border-accent h-12 rounded-xl"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="space-y-1">
-            <Input
-              type="email"
-              placeholder="Correo electrónico *"
-              {...register('email')}
-              className="bg-background/50 border-border focus:border-accent h-12 rounded-xl"
-            />
-            {errors.email && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <Input
-              type="tel"
-              placeholder="Teléfono / WhatsApp *"
-              {...register('phone')}
-              className="bg-background/50 border-border focus:border-accent h-12 rounded-xl"
-            />
-            {errors.phone && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.phone.message}</p>
-            )}
-          </div>
-        </div>
+    <form
+      noValidate
+      onSubmit={handleSubmit(emailEnabled ? sendByEmail : sendByWhatsApp)}
+      className="space-y-5 self-start rounded-3xl border border-border bg-background p-6 sm:p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="fullName" label="Nombre *" error={errors.fullName?.message}>
+          <Input {...describe('fullName', errors.fullName)} autoComplete="name" className={fieldClass} {...register('fullName')} />
+        </Field>
+        <Field id="company" label="Empresa (opcional)">
+          <Input id="company" autoComplete="organization" className={fieldClass} {...register('company')} />
+        </Field>
+        <Field id="phone" label="Teléfono / WhatsApp *" error={errors.phone?.message}>
+          <Input {...describe('phone', errors.phone)} type="tel" autoComplete="tel" className={fieldClass} {...register('phone')} />
+        </Field>
+        <Field id="email" label="Correo (opcional)" error={errors.email?.message}>
+          <Input {...describe('email', errors.email)} type="email" autoComplete="email" className={fieldClass} {...register('email')} />
+        </Field>
       </div>
 
-      {/* Información del Proyecto */}
-      <div className="space-y-5">
-        <h3 className="text-xl font-bold flex items-center">
-          <span className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center mr-3 text-sm">02</span>
-          Información del Proyecto
-        </h3>
+      <Field id="serviceNeeded" label="¿Qué necesitas? *" error={errors.serviceNeeded?.message}>
+        <select {...describe('serviceNeeded', errors.serviceNeeded)} className={`${fieldClass} w-full border px-3`} {...register('serviceNeeded')}>
+          <option value="">Selecciona una opción</option>
+          {SERVICE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      </Field>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="space-y-1">
-            <Select onValueChange={(value) => setValue('businessType', value)}>
-              <SelectTrigger className="bg-background/50 border-border h-12 rounded-xl">
-                <SelectValue placeholder="Tipo de empresa *" />
-              </SelectTrigger>
-              <SelectContent className="bg-surface border-border">
-                <SelectItem value="servicios">Servicios</SelectItem>
-                <SelectItem value="comercio">Comercio</SelectItem>
-                <SelectItem value="industria">Industria</SelectItem>
-                <SelectItem value="educacion">Educación</SelectItem>
-                <SelectItem value="otro">Otro</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.businessType && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.businessType.message}</p>
-            )}
-          </div>
+      <Field id="projectDescription" label="¿Qué quieres mejorar? *" error={errors.projectDescription?.message}>
+        <Textarea
+          {...describe('projectDescription', errors.projectDescription)}
+          placeholder="Ej.: registramos los pedidos a mano y se nos pierden."
+          className="min-h-28 rounded-xl border-field bg-background text-base aria-[invalid=true]:border-red-400"
+          {...register('projectDescription')}
+        />
+      </Field>
 
-          <div className="space-y-1">
-            <Select onValueChange={(value) => setValue('serviceNeeded', value)}>
-              <SelectTrigger className="bg-background/50 border-border h-12 rounded-xl">
-                <SelectValue placeholder="¿Qué necesitas? *" />
-              </SelectTrigger>
-              <SelectContent className="bg-surface border-border">
-                <SelectItem value="sitio-web">Sitio web</SelectItem>
-                <SelectItem value="sistema-web">Sistema web</SelectItem>
-                <SelectItem value="automatizacion">Automatización</SelectItem>
-                <SelectItem value="integracion-ia">Integración / IA</SelectItem>
-                <SelectItem value="no-seguro">No estoy seguro</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.serviceNeeded && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.serviceNeeded.message}</p>
-            )}
-          </div>
-        </div>
+      <input type="text" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" {...register('website')} />
 
-        <div className="space-y-1">
-          <Textarea
-            placeholder="Descripción del proyecto *"
-            {...register('projectDescription')}
-            className="bg-background/50 border-border focus:border-accent min-h-32 rounded-xl"
-          />
-          {errors.projectDescription && (
-            <p className="text-orange-500 text-xs mt-1 ml-1">{errors.projectDescription.message}</p>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="space-y-1">
-            <Select onValueChange={(value) => setValue('mainObjective', value)}>
-              <SelectTrigger className="bg-background/50 border-border h-12 rounded-xl">
-                <SelectValue placeholder="Objetivo principal *" />
-              </SelectTrigger>
-              <SelectContent className="bg-surface border-border">
-                <SelectItem value="optimizar">Optimizar procesos</SelectItem>
-                <SelectItem value="control">Mejorar control</SelectItem>
-                <SelectItem value="digitalizar">Digitalizar operación</SelectItem>
-                <SelectItem value="otro">Otro</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.mainObjective && (
-              <p className="text-orange-500 text-xs mt-1 ml-1">{errors.mainObjective.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <Select onValueChange={(value) => setValue('estimatedBudget', value)}>
-              <SelectTrigger className="bg-background/50 border-border h-12 rounded-xl">
-                <SelectValue placeholder="Presupuesto estimado (opcional)" />
-              </SelectTrigger>
-              <SelectContent className="bg-surface border-border">
-                <SelectItem value="no-definido">No definido</SelectItem>
-                <SelectItem value="basico">Básico</SelectItem>
-                <SelectItem value="intermedio">Intermedio</SelectItem>
-                <SelectItem value="avanzado">Avanzado</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </div>
-
-      {/* Error Message */}
-      {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
-          <p className="text-red-500 text-sm text-center">{error}</p>
-        </div>
+      {status === 'error' && (
+        <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
+          No pudimos enviar tu solicitud. Usa el botón de WhatsApp para enviarla.
+        </p>
       )}
 
-      {/* Submit Button */}
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-accent hover:bg-accent/90 text-white font-bold text-lg py-7 rounded-2xl shadow-[0_0_30px_rgba(255,107,0,0.3)] hover:shadow-[0_0_40px_rgba(255,107,0,0.5)] transition-all duration-300 border-0"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="mr-2 animate-spin" />
-            Procesando...
-          </>
-        ) : (
-          'Solicitar cotización gratuita'
+      <div className="flex flex-col gap-3">
+        {emailEnabled && (
+          <button type="submit" disabled={isSubmitting} className={`${ctaPrimary} w-full py-4`}>
+            {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Send className="h-5 w-5" aria-hidden />}
+            {isSubmitting ? 'Enviando…' : 'Solicitar cotización gratuita'}
+          </button>
         )}
-      </Button>
+        <button
+          type={emailEnabled ? 'button' : 'submit'}
+          onClick={emailEnabled ? handleSubmit(sendByWhatsApp) : undefined}
+          disabled={isSubmitting}
+          className={`${emailEnabled ? ctaSecondary : ctaPrimary} w-full py-4`}
+        >
+          <MessageCircle className="h-5 w-5 shrink-0" aria-hidden />
+          {emailEnabled ? 'Enviar por WhatsApp' : 'Cotizar por WhatsApp'}
+        </button>
+      </div>
 
-      {/* Privacy Note */}
-      <p className="text-muted text-xs text-center px-4">
-        Al hacer clic, aceptas que Solutecgy analice tu información para brindarte una propuesta personalizada. La cotización es gratuita y sin compromiso.
+      <p className="text-center text-xs text-muted">
+        Usamos estos datos para analizar tu caso y responderte. La cotización es gratuita y sin compromiso.
       </p>
     </form>
   );

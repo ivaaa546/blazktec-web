@@ -1,10 +1,10 @@
 # Solutecgy - Sitio Web Corporativo
 
-Sitio web corporativo de Solutecgy desarrollado con Next.js 14, diseñado con estilo minimalista oscuro inspirado en SpaceX/X.
+Sitio web corporativo de Solutecgy desarrollado con Next.js 16, diseñado con estilo minimalista oscuro inspirado en SpaceX/X.
 
 ## 🚀 Características
 
-- **Framework:** Next.js 14 (App Router)
+- **Framework:** Next.js 16 (App Router)
 - **Lenguaje:** TypeScript
 - **Estilos:** TailwindCSS v4 con paleta custom
 - **Componentes UI:** shadcn/ui
@@ -18,9 +18,10 @@ Sitio web corporativo de Solutecgy desarrollado con Next.js 14, diseñado con es
 - **Estilo:** Minimalista oscuro tech (SpaceX/X inspired)
 - **Colores:**
   - Background: `#0A0A0A`
-  - Surface: `#1A1A1A`
-  - Accent: `#00D9FF` (cyan)
-  - Text: `#FFFFFF` / `#A0A0A0`
+  - Surface: `#171717`
+  - Border: `#333333` (campos: `#666666`)
+  - Accent: `#FF6B00` (naranja)
+  - Text: `#FFFFFF` / `#B3B3B3`
 - **Tipografía:** Inter (Google Fonts)
 
 ## 📦 Instalación
@@ -162,12 +163,15 @@ vercel --prod
 │   │   ├── ServicesSection.tsx
 │   │   ├── ProcessSection.tsx
 │   │   ├── WhyUsSection.tsx
-│   │   ├── ProjectsSection.tsx
+│   │   ├── ProblemsSection.tsx
+│   │   ├── FaqSection.tsx
 │   │   ├── QuoteForm.tsx     # Formulario de cotización
 │   │   ├── QuoteSection.tsx
-│   │   └── ContactSection.tsx
+│   │   └── SectionHeader.tsx
 │   └── ui/                   # Componentes shadcn/ui
 ├── lib/
+│   ├── contact.ts            # WhatsApp y correo
+│   ├── services.ts           # Opciones de servicio
 │   └── utils.ts              # Utilidades (cn)
 ├── types/
 │   └── index.ts              # TypeScript types
@@ -178,7 +182,7 @@ vercel --prod
 
 ## 📧 Contacto del Sitio
 
-- **Email destino:** ivanii5862@gmail.com
+- **Email destino:** info@solutecgy.site
 - **WhatsApp:** +502 5564 1352
 - **Mensaje predefinido:** "Hola Solutecgy, vengo del sitio web y quiero más información sobre..."
 
@@ -187,7 +191,7 @@ vercel --prod
 - [ ] Variables de entorno configuradas en Vercel
 - [ ] EmailJS configurado y probado
 - [ ] Template de email creado en EmailJS
-- [ ] Email de destino verificado (ivanii5862@gmail.com)
+- [ ] Email de destino verificado (info@solutecgy.site)
 - [ ] WhatsApp configurado (+502 5564 1352)
 - [ ] Probar formulario en local
 - [ ] Verificar responsive en mobile/tablet/desktop
@@ -228,7 +232,7 @@ npm run build
 
 ## 🚀 Próximos Pasos
 
-1. **Agregar casos reales** a ProjectsSection cuando estén disponibles
+1. **Agregar una sección de casos reales** cuando estén disponibles
 2. **Crear página de Política de Privacidad**
 3. **Integrar Google Analytics** para tracking
 4. **Agregar animaciones** con Framer Motion (ya instalado)

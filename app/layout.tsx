@@ -9,20 +9,20 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Solutecgy | Sistemas Web y Automatización",
-  description: "Diseñamos sistemas web y automatizaciones para optimizar procesos y mejorar la eficiencia operativa. Digitalizamos empresas mediante soluciones tecnológicas a medida.",
+  title: "Solutecgy | Sistemas web y automatización en Guatemala",
+  description: "Sistemas web, automatizaciones y sitios a medida para optimizar el trabajo de tu empresa. Solicita una cotización gratuita.",
   keywords: ["sistemas web", "automatización", "desarrollo web", "digitalización", "software a medida", "Guatemala"],
   authors: [{ name: "Solutecgy" }],
   openGraph: {
-    title: "Solutecgy | Sistemas Web y Automatización",
-    description: "Digitalizamos empresas mediante soluciones tecnológicas a medida, desde sitios web hasta sistemas complejos y automatizaciones inteligentes.",
+    title: "Solutecgy | Sistemas web y automatización en Guatemala",
+    description: "Sistemas web, automatizaciones y sitios a medida para optimizar el trabajo de tu empresa. Solicita una cotización gratuita.",
     type: "website",
     locale: "es_GT",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Solutecgy | Sistemas Web y Automatización",
-    description: "Diseñamos sistemas web y automatizaciones para optimizar procesos y mejorar la eficiencia operativa.",
+    title: "Solutecgy | Sistemas web y automatización en Guatemala",
+    description: "Sistemas web, automatizaciones y sitios a medida para optimizar el trabajo de tu empresa. Solicita una cotización gratuita.",
   },
 };
 
@@ -32,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="scroll-smooth">
-      <body className={`${inter.variable} antialiased`}>
+    <html lang="es" className={inter.variable} data-scroll-behavior="smooth">
+      <body className="antialiased">
         {children}
       </body>
     </html>

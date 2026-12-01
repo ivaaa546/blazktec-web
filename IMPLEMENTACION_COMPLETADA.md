@@ -56,7 +56,7 @@ El sitio web corporativo de Solutecgy ha sido **completamente implementado** y e
 ✅ **Funcionalidad:**
 - Navegación smooth scroll entre secciones
 - Formulario con validación completa (React Hook Form + Zod)
-- Integración EmailJS para envío a ivanii5862@gmail.com
+- Integración EmailJS para envío a info@solutecgy.site
 - WhatsApp flotante con mensaje predefinido (+502 5564 1352)
 - Responsive design (mobile-first)
 
@@ -109,7 +109,7 @@ El formulario **NO funcionará** sin esta configuración:
 
 2. **Configurar servicio Gmail**
    - Add Service → Gmail
-   - Conectar: ivanii5862@gmail.com
+   - Conectar: info@solutecgy.site
    - Copiar Service ID
 
 3. **Crear Template**
@@ -184,7 +184,7 @@ vercel --prod        # Deploy a producción
 
 ## 📞 CONFIGURACIÓN DE CONTACTO
 
-**Email destino cotizaciones:** ivanii5862@gmail.com
+**Email destino cotizaciones:** info@solutecgy.site
 **WhatsApp:** +502 5564 1352
 **Mensaje WA:** "Hola Solutecgy, vengo del sitio web y quiero más información sobre..."
 
